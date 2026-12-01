@@ -1,0 +1,1787 @@
+<html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaneEdu | Google AI Studio × Apps Script 실무 강의안</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --slide-bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --p0: #2563eb;
+      --p1: #0284c7;
+      --p2: #0f766e;
+      --p3: #7c3aed;
+      --p4: #c2410c;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #1e293b 0%, #0f172a 55%, #020617 100%);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 54px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      gap: 12px;
+      z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-pill {
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #93c5fd;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .part-tabs { display: flex; gap: 4px; }
+    .part-tab {
+      background: rgba(255,255,255,0.06);
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .part-tab:hover { background: rgba(255,255,255,0.14); }
+    .part-tab.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+
+    .btn-top {
+      background: rgba(255,255,255,0.09);
+      color: #f1f5f9;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-top:hover { background: rgba(255,255,255,0.18); }
+
+    .page-badge-top {
+      background: #facc15;
+      color: #0f172a;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.35);
+    }
+
+    .progress-track { height: 4px; background: rgba(255,255,255,0.08); width: 100%; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #14b8a6, #a855f7);
+      transition: width 0.2s ease;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 12px 16px 8px;
+      overflow: hidden;
+    }
+
+    .slide-frame {
+      width: 100%;
+      height: 100%;
+      background: var(--slide-bg);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: clamp(24px, 3vw, 44px) clamp(28px, 4vw, 64px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .slide-body-inner {
+      margin: auto 0;
+      width: 100%;
+    }
+
+    .slide-frame.cover-mode {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0f766e 100%);
+      color: #ffffff;
+      justify-content: center;
+      padding: clamp(36px, 5vw, 72px) clamp(36px, 6vw, 96px);
+    }
+
+    .slide-frame.section-mode {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #312e81 100%);
+      color: #ffffff;
+      justify-content: center;
+      padding: clamp(36px, 5vw, 72px) clamp(36px, 6vw, 96px);
+    }
+
+    /* Header */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--surface-2);
+      padding-bottom: clamp(12px, 1.4vh, 20px);
+      margin-bottom: clamp(16px, 2vh, 26px);
+      gap: 14px;
+      width: 100%;
+      max-width: 1520px;
+      margin-left: auto;
+      margin-right: auto;
+      flex-shrink: 0;
+    }
+    .kicker {
+      font-size: clamp(12px, 0.95vw, 15px);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .k-0 { color: var(--p0); }
+    .k-1 { color: var(--p1); }
+    .k-2 { color: var(--p2); }
+    .k-3 { color: var(--p3); }
+    .k-4 { color: var(--p4); }
+
+    .slide-title { font-size: clamp(24px, 2.2vw, 38px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+    .time-pill {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: clamp(12.5px, 1vw, 16px);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .lead { font-size: clamp(15px, 1.3vw, 21px); color: var(--text-muted); line-height: 1.65; margin-bottom: clamp(16px, 2vh, 24px); }
+    .cover-mode .lead, .section-mode .lead { color: #cbd5e1; font-size: clamp(17px, 1.55vw, 24px); max-width: 980px; }
+
+    /* Cover & Section */
+    .big-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: clamp(12.5px, 1vw, 16px);
+      font-weight: 700;
+      margin-bottom: 20px;
+      width: fit-content;
+    }
+    .big-h1 { font-size: clamp(32px, 3.6vw, 56px); line-height: 1.22; margin-bottom: 18px; letter-spacing: -0.02em; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 1.5vw, 22px);
+      margin-top: 28px;
+      max-width: 1080px;
+    }
+    .meta-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: clamp(16px, 1.6vw, 24px);
+    }
+    .meta-card .lbl { font-size: clamp(12px, 0.95vw, 15px); color: #93c5fd; font-weight: 700; margin-bottom: 6px; }
+    .meta-card .val { font-size: clamp(15px, 1.35vw, 21px); font-weight: 700; color: #fff; }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 1.6vw, 24px); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.4vw, 22px); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 18px); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(18px, 1.8vw, 28px);
+    }
+    .card h3 { font-size: clamp(16px, 1.35vw, 22px); font-weight: 800; margin-bottom: 10px; color: var(--text); }
+    .card p { font-size: clamp(14px, 1.15vw, 18.5px); color: var(--text-muted); line-height: 1.65; }
+    .card ul, .card ol { padding-left: 22px; font-size: clamp(14px, 1.15vw, 18.5px); color: var(--text-muted); line-height: 1.7; }
+    .card li { margin-bottom: 7px; }
+    .card li strong { color: var(--text); }
+
+    /* Steps */
+    .steps { display: flex; flex-direction: column; gap: clamp(12px, 1.4vh, 18px); }
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: clamp(14px, 1.5vw, 22px);
+    }
+    .step-badge {
+      width: clamp(28px, 2.4vw, 38px);
+      height: clamp(28px, 2.4vw, 38px);
+      border-radius: 9px;
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(13.5px, 1.15vw, 18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .bg-0 { background: var(--p0); }
+    .bg-1 { background: var(--p1); }
+    .bg-2 { background: var(--p2); }
+    .bg-3 { background: var(--p3); }
+    .bg-4 { background: var(--p4); }
+    .step h4 { font-size: clamp(15px, 1.3vw, 21px); font-weight: 700; margin-bottom: 5px; color: var(--text); }
+    .step p { font-size: clamp(14px, 1.15vw, 18.5px); color: var(--text-muted); line-height: 1.6; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: clamp(13.5px, 1.1vw, 18px); margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: clamp(10px, 1.1vw, 16px) clamp(12px, 1.2vw, 18px); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+    td { color: var(--text-muted); line-height: 1.55; }
+    td strong { color: var(--text); }
+
+    /* Code / Prompt Box */
+    .box-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 14px;
+      border: 1px solid #334155;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .box-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      font-size: clamp(12.5px, 1vw, 15.5px);
+      font-weight: 700;
+      color: #94a3b8;
+      gap: 10px;
+    }
+    .copy-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: clamp(12px, 0.95vw, 15px);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: #1d4ed8; }
+    .copy-btn.copied { background: #16a34a; }
+    .box-pre {
+      padding: clamp(14px, 1.5vw, 22px);
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: clamp(13px, 1.05vw, 16.5px);
+      line-height: 1.62;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: clamp(320px, 52vh, 560px);
+      overflow-y: auto;
+    }
+
+    /* Callout */
+    .callout {
+      border-radius: 12px;
+      padding: clamp(13px, 1.3vw, 19px) clamp(16px, 1.5vw, 22px);
+      font-size: clamp(13.5px, 1.1vw, 17.5px);
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+    .callout.info { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+    .callout.tip { background: #f0fdfa; border-left: 4px solid #0f766e; color: #134e4a; }
+    .callout.warn { background: #fffbeb; border-left: 4px solid #d97706; color: #78350f; }
+
+    code.ic {
+      background: var(--surface-2);
+      color: #be123c;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    /* Diagram Flow */
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: clamp(12px, 1.4vw, 20px);
+      margin: 14px 0 18px;
+    }
+    .flow-node {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(16px, 1.6vw, 26px);
+      text-align: center;
+    }
+    .flow-node.hl { border-color: #2563eb; background: #eff6ff; }
+    .flow-node h4 { font-size: clamp(15px, 1.3vw, 21px); margin-bottom: 6px; }
+    .flow-node p { font-size: clamp(13px, 1.05vw, 17px); color: var(--text-muted); line-height: 1.5; }
+    .flow-arrow { font-size: clamp(22px, 2vw, 32px); font-weight: 800; color: #2563eb; text-align: center; }
+
+    /* Footer Controls */
+    .controls {
+      height: 54px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #cbd5e1;
+      font-size: 12.5px;
+    }
+    .nav-group { display: flex; align-items: center; gap: 8px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .nav-btn.primary { background: #2563eb; border-color: #2563eb; }
+    .nav-btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+
+    .jump-input {
+      width: 54px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 6px;
+      padding: 5px 6px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* TOC Drawer */
+    .toc-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,0.65);
+      z-index: 40;
+    }
+    .toc-backdrop.open { display: block; }
+    .toc-drawer {
+      position: fixed;
+      top: 0;
+      right: -380px;
+      width: 360px;
+      max-width: 90vw;
+      height: 100vh;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-left: 1px solid rgba(255,255,255,0.12);
+      padding: 18px;
+      z-index: 50;
+      transition: right 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .toc-drawer.open { right: 0; }
+    .toc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .toc-list { flex: 1; overflow-y: auto; padding-right: 4px; }
+    .toc-group {
+      font-size: 11px;
+      font-weight: 800;
+      color: #93c5fd;
+      text-transform: uppercase;
+      margin: 12px 0 6px 6px;
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      line-height: 1.35;
+    }
+    .toc-item:hover { background: rgba(255,255,255,0.08); }
+    .toc-item.active { background: #2563eb; color: #fff; font-weight: 700; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #16a34a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) {
+      .part-tabs { display: none; }
+      .slide-frame { padding: 22px 18px; height: calc(100vh - 122px); }
+      .slide-frame.cover-mode, .slide-frame.section-mode { padding: 28px 22px; }
+      .big-h1 { font-size: 26px; }
+      .grid-2, .grid-3, .grid-4, .meta-grid { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+      .slide-title { font-size: 20px; }
+    }
+  </style>
+<style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style></head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-pill" id="brandPill">3시간 · 61슬라이드</span>
+      <span class="brand-title">Google AI Studio × Apps Script 사내교육 &amp; 카페 키오스크</span>
+    </div>
+    <div class="topbar-right">
+      <div class="part-tabs" id="partTabs">
+        <button class="part-tab active" onclick="goToSlide(0)">OT</button>
+        <button class="part-tab" onclick="goToSlide(8)">1교시</button>
+        <button class="part-tab" onclick="goToSlide(24)">2교시</button>
+        <button class="part-tab" onclick="goToSlide(40)">3교시</button>
+        <button class="part-tab" onclick="goToSlide(55)">마무리</button>
+      </div>
+      <button class="btn-top" onclick="toggleFullscreen()">전체화면</button>
+      <button class="btn-top" onclick="toggleToc()">전체 목차</button>
+      <span class="page-badge-top" id="pageBadgeTop">1 / 61</span>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 1.63934%;"></div></div>
+
+  <main class="stage">
+    <article class="slide-frame cover-mode" id="slideFrame"><div class="slide-body"><div class="slide-body-inner">
+          <span class="big-tag">HANDS-ON WORKSHOP · 3 HOURS · 60 SLIDES</span>
+          <h1 class="big-h1">Google AI Studio × Apps Script로 만드는<br>사내교육 시스템 &amp; 카페 키오스크</h1>
+          <p class="lead">코딩을 몰라도 괜찮습니다. <strong>Google AI Studio</strong>로 코드를 생성하고, <strong>Google Apps Script + Google Sheets</strong>에 붙여넣어 실제 동작하는 웹 시스템 4종을 3시간 만에 완성합니다.</p>
+          <div class="meta-grid">
+            <div class="meta-card"><div class="lbl">코드 생성 도구</div><div class="val">Google AI Studio</div></div>
+            <div class="meta-card"><div class="lbl">화면 분기 방식</div><div class="val">단일 프로젝트 + ?page=</div></div>
+            <div class="meta-card"><div class="lbl">최종 완성물</div><div class="val">웹 4종 + 시트 DB 2종</div></div>
+          </div></div></div></article>
+  </main>
+
+  <footer class="controls">
+    <div>키보드 <strong>← / →</strong> 이동 · 번호 입력 후 Enter로 바로 점프 · 프롬프트/기준코드 원클릭 복사</div>
+    <div class="nav-group">
+      <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled="">← 이전</button>
+      <input class="jump-input" id="jumpInput" type="number" min="1" max="61" value="1" aria-label="슬라이드 번호">
+      <span id="totalBottom" style="color:#94a3b8; font-weight:700;">/ 61</span>
+      <button class="nav-btn primary" id="nextBtn" onclick="changeSlide(1)">다음 →</button>
+    </div>
+  </footer>
+
+  <div class="toc-backdrop" id="tocBackdrop" onclick="toggleToc(false)"></div>
+  <aside class="toc-drawer" id="tocDrawer">
+    <div class="toc-head">
+      <h3 style="font-size:15px;">전체 목차 (60슬라이드)</h3>
+      <button class="btn-top" onclick="toggleToc(false)">닫기</button>
+    </div>
+    <div class="toc-list" id="tocList"><div class="toc-group">Part 0. 오리엔테이션 &amp; 준비</div><button class="toc-item active" data-idx="0">1. 표지: 3시간 AI 실무 워크숍</button><button class="toc-item" data-idx="1">2. 오늘 완성할 4가지 웹 화면 미리보기</button><button class="toc-item" data-idx="2">3. 3시간 상세 타임테이블</button><button class="toc-item" data-idx="3">4. 왜 서버 없이 Google Apps Script + Sheets인가?</button><button class="toc-item" data-idx="4">5. 전체 아키텍처 한눈에 보기</button><button class="toc-item" data-idx="5">6. 오늘의 핵심 패턴: 단일 프로젝트 + ?page= 분기</button><button class="toc-item" data-idx="6">7. [준비 1] Google AI Studio 접속 &amp; 기본 사용법</button><button class="toc-item" data-idx="7">8. [준비 2] Google Sheets 생성 &amp; 화면 2분할</button><div class="toc-group">Part 1. 1교시 — 사내교육 입력 &amp; 시트 저장</div><button class="toc-item" data-idx="8">9. [1교시 시작] 사내교육 신청 페이지 + 시트 저장</button><button class="toc-item" data-idx="9">10. 시트 탭은 직접 안 만들어도 됩니다! (자동 생성)</button><button class="toc-item" data-idx="10">11. 자동으로 만들어질 시트 구조 미리보기</button><button class="toc-item" data-idx="11">12. Apps Script 편집기 열기 &amp; 프로젝트명 설정</button><button class="toc-item" data-idx="12">13. Code.gs(서버) vs Index.html(화면) 역할 이해</button><button class="toc-item" data-idx="13">14. google.script.run 통신 원리 (3줄 요약)</button><button class="toc-item" data-idx="14">15. Google AI Studio에 좋은 프롬프트 넣는 4원칙</button><button class="toc-item" data-idx="15">16. [프롬프트 #1-A] 1단계: Index.html (신청 화면) 먼저 만들기</button><button class="toc-item" data-idx="16">17. [디자인 수정 실습] 말 한마디로 내 웹페이지 꾸미기</button><button class="toc-item" data-idx="17">18. [프롬프트 #1-B] 2단계: Index.html에 맞춰 Code.gs 만들기</button><button class="toc-item" data-idx="18">19. Code.gs 붙여넣기 &amp; 저장</button><button class="toc-item" data-idx="19">20. [기준 코드 #1-A] Code.gs 1교시 완성본</button><button class="toc-item" data-idx="20">21. Index.html 파일 추가 &amp; 붙여넣기</button><button class="toc-item" data-idx="21">22. [기준 코드 #1-B] Index.html 1교시 완성본</button><button class="toc-item" data-idx="22">23. 웹 앱 최초 배포하기</button><button class="toc-item" data-idx="23">24. Google 권한 승인 화면 통과하기 (최초 1회)</button><button class="toc-item" data-idx="24">25. [1교시 검증] 신청 테스트 &amp; 10분 휴식</button><div class="toc-group">Part 2. 2교시 — 관리자 대시보드 &amp; ?page= 분기</div><button class="toc-item" data-idx="25">26. [2교시 시작] 관리자 대시보드 &amp; 양방향 연동</button><button class="toc-item" data-idx="26">27. doGet(e)에서 ?page=admin 분기 원리</button><button class="toc-item" data-idx="27">28. 안내 데스크(fileMap) 구조가 편한 이유</button><button class="toc-item" data-idx="28">29. 초보자 단골 실수 예방: 날짜 때문에 화면이 하얗게 나올 때</button><button class="toc-item" data-idx="29">30. 관리자 대시보드 요구사항 설계</button><button class="toc-item" data-idx="30">31. [프롬프트 #2] 관리자 대시보드 생성</button><button class="toc-item" data-idx="31">32. Code.gs에 조회·수정 함수 반영하기</button><button class="toc-item" data-idx="32">33. [기준 코드 #2-A] Code.gs 2교시 완성본</button><button class="toc-item" data-idx="33">34. Admin.html 파일 추가 &amp; 붙여넣기</button><button class="toc-item" data-idx="34">35. [기준 코드 #2-B] Admin.html 2교시 완성본</button><button class="toc-item" data-idx="35">36. ★필수★ 배포 관리 → 새 버전 배포 절차</button><button class="toc-item" data-idx="36">37. 왜 "새 배포"가 아니라 "새 버전"을 쓸까?</button><button class="toc-item" data-idx="37">38. [통합 테스트 1] 입력 → 대시보드 실시간 확인</button><button class="toc-item" data-idx="38">39. [통합 테스트 2] 상태 변경 → 시트 역반영 확인</button><button class="toc-item" data-idx="39">40. [보너스 프롬프트 #2-B] 대시보드 업그레이드 (선택)</button><button class="toc-item" data-idx="40">41. 2교시 정리 체크리스트 &amp; 10분 휴식</button><div class="toc-group">Part 3. 3교시 — 카페 키오스크 &amp; 직원 화면 변형</div><button class="toc-item" data-idx="41">42. [3교시 시작] 카페 키오스크 시스템 변형 실습</button><button class="toc-item" data-idx="42">43. 도메인 매핑: 사내교육 ↔ 카페 키오스크</button><button class="toc-item" data-idx="43">44. 카페 주문 진행 3단계 흐름</button><button class="toc-item" data-idx="44">45. Orders 시트도 Code.gs가 자동으로 만들어줍니다!</button><button class="toc-item" data-idx="45">46. 키오스크 메뉴 &amp; 장바구니 데이터 구조</button><button class="toc-item" data-idx="46">47. [프롬프트 #3-A] 1단계: 주문 페이지(Kiosk.html) 먼저 만들기</button><button class="toc-item" data-idx="47">48. [프롬프트 #3-B] 2단계: Code.gs 연동 (Orders 시트 자동 생성)</button><button class="toc-item" data-idx="48">49. [프롬프트 #3-C] 3단계: 직원 화면(Staff.html) 만들기</button><button class="toc-item" data-idx="49">50. 파일 반영: Code.gs 교체 + Kiosk / Staff 추가</button><button class="toc-item" data-idx="50">51. [기준 코드 #3] Code.gs 키오스크 추가 함수 모음</button><button class="toc-item" data-idx="51">52. 새 버전 배포 &amp; 4개 URL 최종 확인</button><button class="toc-item" data-idx="52">53. [2인 1조 테스트 1] 고객 주문 → 직원 자동 수신</button><button class="toc-item" data-idx="53">54. [2인 1조 테스트 2] 제조 → 완료 → 매출 집계</button><button class="toc-item" data-idx="54">55. [보너스 프롬프트 #3-D] 키오스크 기능 업그레이드</button><button class="toc-item" data-idx="55">56. 키오스크 실습 단골 오류 5가지 해결표</button><div class="toc-group">Part 4. 마무리 &amp; 실무 확장 가이드</div><button class="toc-item" data-idx="56">57. 실무 팁 1: 손님 2명이 동시에 주문해도 번호가 안 겹치게 하기</button><button class="toc-item" data-idx="57">58. 실무 팁 2: 지정된 담당자 이메일만 관리자 화면 열리게 하기</button><button class="toc-item" data-idx="58">59. 실무 팁 3: 새 신청·주문이 들어오면 메일·슬랙으로 자동 알림 받기</button><button class="toc-item" data-idx="59">60. GAS의 한계와 다음 단계 (언제 넘어갈까?)</button><button class="toc-item" data-idx="60">61. 수료 &amp; Q&amp;A: 현업 적용 아이디어 5선</button></div>
+  </aside>
+
+  <div class="toast" id="toast">클립보드에 복사되었습니다!</div>
+
+  <script>
+    const PARTS = [
+      { id: 0, name: 'Part 0. 오리엔테이션 & 준비', start: 0 },
+      { id: 1, name: 'Part 1. 1교시 — 사내교육 입력 & 시트 저장', start: 8 },
+      { id: 2, name: 'Part 2. 2교시 — 관리자 대시보드 & ?page= 분기', start: 24 },
+      { id: 3, name: 'Part 3. 3교시 — 카페 키오스크 & 직원 화면 변형', start: 40 },
+      { id: 4, name: 'Part 4. 마무리 & 실무 확장 가이드', start: 55 }
+    ];
+
+    const SLIDES = [
+      /* ================= PART 0 (1~8) ================= */
+      {
+        part: 0, mode: 'cover', title: '표지: 3시간 AI 실무 워크숍',
+        html: `
+          <span class="big-tag">HANDS-ON WORKSHOP · 3 HOURS · 60 SLIDES</span>
+          <h1 class="big-h1">Google AI Studio × Apps Script로 만드는<br/>사내교육 시스템 &amp; 카페 키오스크</h1>
+          <p class="lead">코딩을 몰라도 괜찮습니다. <strong>Google AI Studio</strong>로 코드를 생성하고, <strong>Google Apps Script + Google Sheets</strong>에 붙여넣어 실제 동작하는 웹 시스템 4종을 3시간 만에 완성합니다.</p>
+          <div class="meta-grid">
+            <div class="meta-card"><div class="lbl">코드 생성 도구</div><div class="val">Google AI Studio</div></div>
+            <div class="meta-card"><div class="lbl">화면 분기 방식</div><div class="val">단일 프로젝트 + ?page=</div></div>
+            <div class="meta-card"><div class="lbl">최종 완성물</div><div class="val">웹 4종 + 시트 DB 2종</div></div>
+          </div>`
+      },
+      {
+        part: 0, kicker: 'ORIENTATION', title: '오늘 완성할 4가지 웹 화면 미리보기', time: '2분',
+        html: `
+          <p class="lead">오늘 강의가 끝나면 여러분은 <strong>하나의 배포 URL</strong> 뒤에 파라미터만 바꿔 4개의 업무용 웹 화면을 운영할 수 있게 됩니다.</p>
+          <div class="grid-2">
+            <div class="card"><h3>1. 교육생 신청 페이지 (?page=index)</h3><p>교육생이 이름·부서·과정·사전질문을 입력하면 즉시 Google Sheets <code class="ic">Submissions</code> 시트에 저장됩니다.</p></div>
+            <div class="card"><h3>2. 관리자 대시보드 (?page=admin)</h3><p>시트 데이터를 불러와 총 신청자·수료 건수 KPI, 부서 필터, 원클릭 '수료 처리' 기능을 제공합니다.</p></div>
+            <div class="card"><h3>3. 카페 고객 키오스크 (?page=kiosk)</h3><p>메뉴 선택, ICE/HOT 옵션, 장바구니 합계 계산 후 주문하면 <code class="ic">Orders</code> 시트에 주문번호와 함께 저장됩니다.</p></div>
+            <div class="card"><h3>4. 카페 직원 주문 화면 (?page=staff)</h3><p>10초마다 새 주문을 자동 수신하고, [제조 시작] → [완료 처리] 버튼으로 시트 상태와 매출액을 실시간 갱신합니다.</p></div>
+          </div>`
+      },
+      {
+        part: 0, kicker: 'ORIENTATION', title: '3시간 상세 타임테이블', time: '2분',
+        html: `
+          <table>
+            <thead><tr><th>구분</th><th>시간</th><th>핵심 실습 내용</th><th>산출물</th></tr></thead>
+            <tbody>
+              <tr><td><strong>오리엔테이션</strong></td><td>00:00 ~ 00:10 (10분)</td><td>아키텍처 이해, AI Studio &amp; Google Sheets 준비</td><td>실습 환경 세팅</td></tr>
+              <tr><td><strong>1교시</strong></td><td>00:10 ~ 01:00 (50분)</td><td><strong>Index.html 먼저 제작</strong> → <code class="ic">Code.gs</code> 연결(시트 자동생성) → 최초 배포</td><td><code class="ic">Code.gs</code>, <code class="ic">Index.html</code></td></tr>
+              <tr><td><strong>휴식</strong></td><td>01:00 ~ 01:10 (10분)</td><td>질의응답 및 개별 트러블슈팅</td><td>-</td></tr>
+              <tr><td><strong>2교시</strong></td><td>01:10 ~ 02:00 (50분)</td><td><code class="ic">?page=admin</code> 분기, 프롬프트 #2, 새 버전 배포 &amp; 연동</td><td><code class="ic">Admin.html</code></td></tr>
+              <tr><td><strong>휴식</strong></td><td>02:00 ~ 02:10 (10분)</td><td>질의응답 및 기준 코드 동기화</td><td>-</td></tr>
+              <tr><td><strong>3교시</strong></td><td>02:10 ~ 03:00 (50분)</td><td><strong>주문 화면(Kiosk)</strong> → <strong>Code.gs 연동(시트 자동생성)</strong> → <strong>직원 화면(Staff)</strong></td><td><code class="ic">Kiosk.html</code>, <code class="ic">Staff.html</code></td></tr>
+            </tbody>
+          </table>
+          <div class="callout info"><strong>초보자 안심 장치:</strong> 중간에 AI 코드가 꼬여도 걱정 마세요. 매 교시마다 <strong>복사 가능한 기준 코드(비상용)</strong>를 슬라이드에 함께 넣어두었습니다.</div>`
+      },
+      {
+        part: 0, kicker: 'CONCEPT', title: '왜 서버 없이 Google Apps Script + Sheets인가?', time: '3분',
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <h3>현업에서 바로 쓰는 장점</h3>
+              <ul>
+                <li><strong>비용 0원:</strong> 서버 호스팅, 도메인, DB 비용이 전혀 들지 않습니다.</li>
+                <li><strong>설치 불필요:</strong> 브라우저만 있으면 PC·모바일 어디서나 접속 가능합니다.</li>
+                <li><strong>익숙한 DB:</strong> 저장된 데이터가 Google Sheets에 바로 쌓여 엑셀 다운로드·피벗이 쉽습니다.</li>
+                <li><strong>빠른 제작:</strong> AI Studio와 조합하면 사내 폼/대시보드를 30분 내 프로토타이핑합니다.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>알아둘 한계 (현실적인 기준)</h3>
+              <ul>
+                <li><strong>적정 인원:</strong> 우리 팀·부서·사내 행사(수십 명 규모)에 딱 맞습니다. (전국 단위 대형 쇼핑몰 용도는 아님)</li>
+                <li><strong>응답 속도:</strong> 일반 백엔드보다 0.5~1.5초 정도 느릴 수 있습니다.</li>
+                <li><strong>무료 한도:</strong> 하루 수천 건 이상 아주 많은 요청이 몰리면 잠시 제한될 수 있습니다.</li>
+              </ul>
+            </div>
+          </div>`
+      },
+      {
+        part: 0, kicker: 'ARCHITECTURE', title: '전체 아키텍처 한눈에 보기', time: '3분',
+        html: `
+          <p class="lead">어려운 개발 용어는 잊으세요! 오늘 만들 시스템은 <strong>식당의 [주문서 → 직원 → 장부]</strong>와 똑같은 3단계 구조입니다.</p>
+          <div class="flow">
+            <div class="flow-node"><h4>1. 화면 (HTML) = 주문서</h4><p>사람이 눈으로 보고 버튼 누르는 화면<br/>(교육생·관리자·고객·직원용)</p></div>
+            <div class="flow-arrow">⇄</div>
+            <div class="flow-node hl"><h4>2. Apps Script = 성실한 알바생</h4><p>화면에서 보낸 내용을 받아<br/>장부(시트)에 적고 꺼내오는 역할</p></div>
+            <div class="flow-arrow">⇄</div>
+            <div class="flow-node"><h4>3. Google Sheets = 엑셀 장부</h4><p>신청 내역과 주문 내역이<br/>차곡차곡 쌓이는 무료 저장소</p></div>
+          </div>
+          <div class="callout tip"><strong>Google AI Studio의 역할:</strong> AI Studio는 이 시스템 안에 들어가는 것이 아니라, 우리가 <strong>1번(HTML)과 2번(Code.gs) 코드를 빠르게 작성하도록 도와주는 코드 생성기</strong>입니다.</div>`
+      },
+      {
+        part: 0, kicker: 'ARCHITECTURE', title: '오늘의 핵심 패턴: 단일 프로젝트 + ?page= 분기', time: '2분',
+        html: `
+          <p class="lead"><strong>같은 건물 주소(URL)</strong> 뒤에 <strong>방 번호(<code class="ic">?page=이름</code>)</strong>만 바꿔 붙이면 원하는 화면이 열립니다. 주소를 여러 개 외울 필요가 없어요!</p>
+          <table>
+            <thead><tr><th>접속 URL 예시</th><th>e.parameter.page</th><th>열리는 파일</th></tr></thead>
+            <tbody>
+              <tr><td><code class="ic">https://script.google.com/macros/s/.../exec</code></td><td>(없음 → 기본값)</td><td><strong>Index.html</strong> (교육생)</td></tr>
+              <tr><td><code class="ic">https://script.google.com/macros/s/.../exec?page=admin</code></td><td><code class="ic">admin</code></td><td><strong>Admin.html</strong> (관리자)</td></tr>
+              <tr><td><code class="ic">https://script.google.com/macros/s/.../exec?page=kiosk</code></td><td><code class="ic">kiosk</code></td><td><strong>Kiosk.html</strong> (고객 키오스크)</td></tr>
+              <tr><td><code class="ic">https://script.google.com/macros/s/.../exec?page=staff</code></td><td><code class="ic">staff</code></td><td><strong>Staff.html</strong> (직원 화면)</td></tr>
+            </tbody>
+          </table>`
+      },
+      {
+        part: 0, kicker: 'SETUP', title: '[준비 1] Google AI Studio 접속 & 기본 사용법', time: '3분',
+        html: `
+          <div class="callout info" style="margin-top:0; margin-bottom:16px;">
+            <strong>Google AI Studio란?</strong> 구글이 제공하는 공식 웹 기반 AI 개발 도구입니다. Google 계정만 있으면 별도 설치 없이 최신 Gemini 모델로 긴 HTML·Apps Script 코드를 무료로 빠르게 생성할 수 있습니다.
+            <div style="margin-top:10px;">
+              <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#2563eb; color:#fff; text-decoration:none; padding:8px 16px; border-radius:8px; font-weight:700;">Google AI Studio 바로 접속하기 ↗</a>
+              <span style="margin-left:10px; font-size:0.9em; color:#334155;">https://aistudio.google.com</span>
+            </div>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-0">1</div><div><h4>사이트 접속 &amp; 로그인</h4><p>위 버튼을 눌러 <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" style="color:#2563eb; font-weight:700;">aistudio.google.com</a> 에 접속한 뒤 Google 계정으로 로그인합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-0">2</div><div><h4>새 프롬프트 열기</h4><p>좌측 메뉴에서 <strong>Create Prompt (또는 Chat)</strong>를 클릭해 빈 대화창을 엽니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-0">3</div><div><h4>모델 확인</h4><p>우측 패널에서 최신 <strong>Gemini Pro</strong> 또는 <strong>Gemini Flash</strong> 모델이 선택되어 있는지 확인합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-0">4</div><div><h4>실행 단축키</h4><p>프롬프트를 붙여넣은 뒤 <strong>Run 버튼</strong> 또는 <code class="ic">Ctrl + Enter</code>로 코드를 생성합니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 0, kicker: 'SETUP', title: '[준비 2] Google Sheets 생성 & 화면 2분할', time: '3분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-0">1</div><div><h4>새 스프레드시트 만들기</h4><p>아래 링크를 클릭하거나 새 탭 주소창에 <a href="https://sheets.new" target="_blank" rel="noopener noreferrer" style="color:#2563eb; font-weight:700;">https://sheets.new ↗</a> 를 입력해 빈 시트를 생성합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-0">2</div><div><h4>파일 이름 변경</h4><p>좌측 상단 '제목 없는 스프레드시트'를 클릭해 <strong>사내교육_키오스크_실습</strong>으로 바꿉니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-0">3</div><div><h4>작업 창 배치 추천</h4><p><strong>탭 1:</strong> 이 강의안(프롬프트 복사) / <strong>탭 2:</strong> Google AI Studio / <strong>탭 3:</strong> Google Sheets &amp; Apps Script 순서로 두면 실습 속도가 2배 빨라집니다.</p></div></div>
+          </div>
+          <div class="callout warn"><strong>사내 계정 안내:</strong> 회사 계정은 외부 배포가 막혀 있을 수 있습니다. 배포 권한에 '모든 사용자'가 안 보이면 <strong>'조직 내 모든 사용자'</strong>를 선택하거나 개인 Gmail로 실습하세요.</div>`
+      },
+
+      /* ================= PART 1 (9~24) ================= */
+      {
+        part: 1, mode: 'section', title: '[1교시 시작] 사내교육 신청 페이지 + 시트 저장',
+        html: `
+          <span class="big-tag">PART 1 · 1교시 (50분)</span>
+          <h1 class="big-h1">사내교육 신청 페이지 만들기<br/>&amp; Google Sheets 저장 연동</h1>
+          <p class="lead">교육생이 웹 화면에서 신청서를 제출하면 Google Sheets에 자동으로 행이 추가되는 첫 번째 웹 앱을 배포합니다.</p>
+          <div class="meta-grid">
+            <div class="meta-card"><div class="lbl">실습 순서</div><div class="val">화면(HTML) → 연결(Code.gs)</div></div>
+            <div class="meta-card"><div class="lbl">만들 파일</div><div class="val">Code.gs + Index.html</div></div>
+            <div class="meta-card"><div class="lbl">핵심 기술</div><div class="val">doGet + google.script.run</div></div>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 1-1', title: '시트 탭은 직접 안 만들어도 됩니다! (자동 생성)', time: '3분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-1">1</div><div><h4>빈 구글 시트 그대로 두기</h4><p>시트 탭 이름을 바꾸거나 표 제목을 직접 칠 필요가 없습니다! 오타 걱정을 아예 없앴습니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">2</div><div><h4>Code.gs가 알아서 탭 &amp; 제목 생성</h4><p>우리가 만들 <code class="ic">Code.gs</code> 안에 <strong>"시트 탭이 없으면 자동으로 만들고 1행 제목까지 적어줘"</strong>라는 기능을 넣어둘 것입니다.</p></div></div>
+          </div>
+          <div class="callout tip"><strong>오늘의 쉬운 실습 순서:</strong> ① 눈에 보이는 <strong>웹 화면(HTML) 먼저 만들기</strong> → ② <strong>Code.gs로 시트 자동 연결</strong> → ③ <strong>관리자 화면 추가</strong></div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 1-2', title: '자동으로 만들어질 시트 구조 미리보기', time: '3분',
+        html: `
+          <p class="lead">직접 입력하지 않아도, 첫 신청이 들어오면 <code class="ic">Submissions</code> 탭과 아래 7개 제목이 <strong>자동으로 생성</strong>됩니다.</p>
+          <table>
+            <thead><tr><th>셀</th><th>컬럼명</th><th>저장되는 값 예시</th><th>생성 주체</th></tr></thead>
+            <tbody>
+              <tr><td><strong>A1</strong></td><td>ID</td><td><code class="ic">EDU-1733041200000</code></td><td>서버 자동 생성</td></tr>
+              <tr><td><strong>B1</strong></td><td>제출일시</td><td><code class="ic">2026-12-01 14:15:20</code></td><td>서버 자동 생성</td></tr>
+              <tr><td><strong>C1</strong></td><td>이름</td><td>홍길동</td><td>교육생 입력</td></tr>
+              <tr><td><strong>D1</strong></td><td>부서</td><td>기획팀</td><td>교육생 선택</td></tr>
+              <tr><td><strong>E1</strong></td><td>교육과정</td><td>AI 업무자동화</td><td>교육생 선택</td></tr>
+              <tr><td><strong>F1</strong></td><td>사전질문</td><td>실무 적용 팁이 궁금합니다</td><td>교육생 입력(선택)</td></tr>
+              <tr><td><strong>G1</strong></td><td>상태</td><td><code class="ic">신청완료</code> → <code class="ic">수료</code></td><td>서버 기본값 / 관리자 변경</td></tr>
+            </tbody>
+          </table>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 1-3', title: 'Apps Script 편집기 열기 & 프로젝트명 설정', time: '3분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-1">1</div><div><h4>편집기 실행</h4><p>Google Sheets 상단 메뉴에서 <strong>확장 프로그램 → Apps Script</strong>를 클릭합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">2</div><div><h4>프로젝트 이름 변경</h4><p>새 탭이 열리면 왼쪽 상단 '제목 없는 프로젝트'를 클릭해 <strong>사내교육시스템</strong>으로 변경하고 '이름 바꾸기'를 누릅니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">3</div><div><h4>기본 화면 확인</h4><p>왼쪽 파일 목록에 <code class="ic">Code.gs</code> 파일이 하나 있고, 편집기에 <code class="ic">function myFunction() {}</code>가 보이면 정상입니다.</p></div></div>
+          </div>
+          <div class="callout info"><strong>왜 시트 안에서 열어야 하나요?</strong> 구글 시트 메뉴에서 바로 열면 <strong>이 시트와 코드가 자동으로 짝꿍 연결</strong>됩니다. 복잡한 주소 설정 없이 바로 데이터를 주고받을 수 있어요!</div>`
+      },
+      {
+        part: 1, kicker: '1교시 · CONCEPT', title: 'Code.gs(서버) vs Index.html(화면) 역할 이해', time: '3분',
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <h3>Code.gs (뒤에서 일하는 알바생)</h3>
+              <ul>
+                <li>눈에는 보이지 않지만 구글 컴퓨터 안에서 묵묵히 일하는 코드입니다.</li>
+                <li><code class="ic">doGet(e)</code>: 사용자가 URL로 접속했을 때 어떤 HTML을 보여줄지 결정합니다.</li>
+                <li><code class="ic">saveSubmission(data)</code>: 화면에서 보낸 데이터를 시트에 기록합니다.</li>
+                <li><strong>특징:</strong> 사용자 브라우저에서는 이 코드를 볼 수 없습니다.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Index.html (눈에 보이는 웹 화면)</h3>
+              <ul>
+                <li>교육생의 크롬/사파리 브라우저에서 보이는 웹 페이지입니다.</li>
+                <li>HTML(구조) + CSS(디자인) + JS(버튼 동작)를 한 파일에 담습니다.</li>
+                <li>제출 버튼을 누르면 <code class="ic">google.script.run</code>으로 <code class="ic">Code.gs</code> 함수를 호출합니다.</li>
+              </ul>
+            </div>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · CONCEPT', title: 'google.script.run 통신 원리 (3줄 요약)', time: '2분',
+        html: `
+          <p class="lead"><strong>코드를 외우실 필요는 전혀 없습니다!</strong> 화면(HTML)에서 버튼이 눌렸을 때 알바생(<code class="ic">Code.gs</code>)을 부르는 '호출벨'이 바로 <code class="ic">google.script.run</code>입니다.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>HTML(브라우저)에서 Code.gs 함수 호출 패턴</span></div>
+            <pre class="box-pre">google.script.run
+  .withSuccessHandler(function(result) { /* 성공 시 실행할 화면 코드 */ })
+  .withFailureHandler(function(error)  { /* 실패 시 오류 메시지 표시 */ })
+  .saveSubmission(formData);           // Code.gs에 있는 함수 이름 그대로 호출!</pre>
+          </div>
+          <div class="callout tip"><strong>쉬운 이해:</strong> 알바생이 장부에 적는 데 1초 정도 걸리므로, 다 적고 돌아왔을 때(<code class="ic">withSuccessHandler</code>) '저장 완료!' 팝업을 띄우도록 AI가 자동으로 코드를 짜줍니다.</div>`
+      },
+      {
+        part: 1, kicker: '1교시 · AI PROMPTING', title: 'Google AI Studio에 좋은 프롬프트 넣는 4원칙', time: '3분',
+        html: `
+          <div class="grid-2">
+            <div class="card"><h3>1. 파일명과 개수를 명시</h3><p>"<code class="ic">Code.gs</code>와 <code class="ic">Index.html</code> 두 파일로 나눠서 전체 코드를 줘"라고 해야 복사하기 편합니다.</p></div>
+            <div class="card"><h3>2. 시트명·컬럼 순서를 정확히</h3><p>"시트명은 <code class="ic">Submissions</code>, 컬럼은 <code class="ic">[ID, 제출일시, 이름, 부서, 교육과정, 사전질문, 상태]</code>"처럼 고정합니다.</p></div>
+            <div class="card"><h3>3. 통신 방식 지정</h3><p>"복잡한 외부 도구 없이 기본 HTML/CSS/JS로만 만들어줘"라고 말하면 초보자도 오류 없이 한 번에 실행됩니다.</p></div>
+            <div class="card"><h3>4. 다음 확장(분기)을 미리 예고</h3><p>"<code class="ic">doGet(e)</code>는 <code class="ic">?page=</code> 분기 구조로 미리 만들어줘"라고 하면 2·3교시 확장이 매끄럽습니다.</p></div>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 2-2', title: '[프롬프트 #1-A] 1단계: Index.html (신청 화면) 먼저 만들기', time: '4분',
+        html: `
+          <p class="lead">먼저 눈에 보이는 <strong>교육생 신청 웹페이지(<code class="ic">Index.html</code>)</strong>만 단독으로 만듭니다. 복사해서 Google AI Studio에 붙여넣으세요.</p>
+          <div class="box-code">
+            <div class="box-bar">
+              <span>PROMPT #1-A — Index.html (교육생 신청 화면만 먼저 생성)</span>
+              <button class="copy-btn" onclick="copyText(this, 'p1a')">프롬프트 복사</button>
+            </div>
+            <pre class="box-pre" id="p1a">사내 교육 신청 웹페이지(Index.html)를 깔끔하게 만들어줘.
+- React/TSX나 별도 CSS·JS 파일로 나누지 말고, 반드시 <style>과 <script>를 모두 합친 단일 순수 HTML 파일 1개(<!DOCTYPE html>...)로 작성해줘.
+구글 앱스 스크립트(Google Apps Script) 웹 앱에서 실제로 동작해야 해.
+
+[화면에 들어갈 내용]
+- 제목: 사내 AI 교육 신청
+- 입력 칸: 이름(필수), 부서 선택(기획팀/개발팀/마케팅팀/영업팀/인사팀), 교육과정 선택(AI 업무자동화/데이터 분석 기초/프롬프트 실무), 사전질문(선택)
+- 스마트폰에서도 깨지지 않게 만들어줘.
+
+[중요: 실제 저장 연결]
+- 가짜 저장(setTimeout 등)은 절대 쓰지 마!
+- [신청서 제출] 버튼을 누르면 반드시 \`google.script.run\`으로 서버의 \`saveSubmission(data)\` 함수를 호출해줘.
+- \`data\`는 \`{ name, dept, course, question }\` 형태로 넘겨줘.
+- 저장 성공 시 완료 메시지 표시, 실패 시 \`alert\`로 오류 이유를 띄워줘.</pre>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 2-2B (디자인 꾸미기)', title: '[디자인 수정 실습] 말 한마디로 내 웹페이지 꾸미기', time: '5분',
+        html: `
+          <p class="lead">웹페이지를 처음 만들어 보셨죠? <strong>코드를 몰라도 AI에게 말로 지시하면 색상·분위기·문구를 마음대로 바꿀 수 있습니다!</strong> 아래 예시 중 하나를 골라 AI Studio에 이어서 입력해 보세요.</p>
+          <div class="box-code">
+            <div class="box-bar">
+              <span>디자인 수정 프롬프트 예시 (원하는 스타일 1개 복사해서 적용)</span>
+              <button class="copy-btn" onclick="copyText(this, 'p1design')">프롬프트 복사</button>
+            </div>
+            <pre class="box-pre" id="p1design">방금 만든 Index.html의 디자인을 아래처럼 예쁘게 바꿔줘. 기능은 그대로 유지해줘!
+
+1. 전체 배경을 은은한 하늘색 그라데이션으로 바꾸고, 중앙 카드는 깔끔한 흰색에 부드러운 그림자를 넣어줘.
+2. 맨 위에 '우리 회사 AI 실무 아카데미' 배지와 환영 안내 문구 한 줄을 추가해줘.
+3. [신청서 제출] 버튼을 크고 둥근 남색 버튼으로 바꾸고, 마우스를 올리면 색이 살짝 진해지게 해줘.</pre>
+          </div>
+          <div class="callout tip"><strong>꿀팁:</strong> "배경을 노란색으로 바꿔줘", "글씨를 더 크게 해줘", "세련된 다크모드로 바꿔줘"처럼 <strong>내가 원하는 대로 자유롭게</strong> 말해 보세요!</div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 2-3', title: '[프롬프트 #1-B] 2단계: Index.html에 맞춰 Code.gs 만들기', time: '4분',
+        html: `
+          <p class="lead"><strong>방금 <code class="ic">Index.html</code>을 만든 같은 AI Studio 대화창</strong>에 아래 프롬프트를 이어서 입력하면, 화면에 딱 맞는 <code class="ic">Code.gs</code>를 만들어 줍니다.</p>
+          <div class="box-code">
+            <div class="box-bar">
+              <span>PROMPT #1-B — Code.gs (Index.html 연동 + 시트 탭 자동 생성)</span>
+              <button class="copy-btn" onclick="copyText(this, 'p1b')">프롬프트 복사</button>
+            </div>
+            <pre class="box-pre" id="p1b">방금 위에서 만든 Index.html 화면의 \`saveSubmission(data)\` 호출을 받아 구글 시트에 실제로 저장하는 \`Code.gs\` 전체 코드를 만들어줘.
+
+[요청사항]
+1. \`doGet(e)\` 함수: 웹 주소 뒤에 \`?page=이름\`을 붙여 여러 HTML 화면을 열 수 있게 만들어줘. (기본 화면은 \`Index.html\`)
+2. \`SpreadsheetApp.getActiveSpreadsheet()\`를 사용하고, \`Submissions\` 시트 탭이 없으면 자동으로 새 탭을 만들고 첫 줄 제목(\`[ID, 제출일시, 이름, 부서, 교육과정, 사전질문, 상태]\`)도 알아서 넣어줘.
+3. \`saveSubmission(data)\` 함수:
+   - \`Index.html\`에서 보낸 \`data.name\`, \`data.dept\`, \`data.course\`, \`data.question\`을 받아 \`Submissions\` 시트에 \`appendRow\`로 한 줄 저장해줘.
+   - ID는 \`'EDU-' + Date.now()\`, 제출일시는 한국 시간 문자열, 상태는 \`'신청완료'\`로 저장하고 \`{ success: true }\`를 반환해줘.</pre>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 3-1', title: 'Code.gs 붙여넣기 & 저장', time: '3분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-1">1</div><div><h4>기존 코드 전체 삭제</h4><p>Apps Script 편집기의 <code class="ic">Code.gs</code> 클릭 → <code class="ic">Ctrl + A</code> → <code class="ic">Backspace</code>로 비웁니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">2</div><div><h4>AI가 만든 Code.gs 붙여넣기</h4><p><code class="ic">Ctrl + V</code>로 붙여넣고, 상단 디스켓 아이콘 또는 <code class="ic">Ctrl + S</code>로 저장합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">3</div><div><h4>저장 확인</h4><p>파일명 옆 주황색 점이 사라지고, 상단 함수 선택 드롭다운에 <code class="ic">doGet</code>, <code class="ic">saveSubmission</code>이 뜨면 문법 오류 없이 저장된 것입니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · BASELINE CODE', title: '[기준 코드 #1-A] Code.gs 1교시 완성본', time: '참고/복사',
+        html: `
+          <p class="lead">AI 생성 코드에 오류가 있거나 빠르게 통일하고 싶을 때 아래 기준 코드를 복사해 <code class="ic">Code.gs</code>에 붙여넣으세요.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>Code.gs (1교시 기준 코드)</span><button class="copy-btn" onclick="copyText(this, 'b1a')">코드 복사</button></div>
+            <pre class="box-pre" id="b1a">function doGet(e) {
+  const page = (e && e.parameter && e.parameter.page) ? e.parameter.page : 'index';
+  const fileMap = {
+    index: 'Index'
+  };
+  const fileName = fileMap[page] || 'Index';
+  return HtmlService.createHtmlOutputFromFile(fileName)
+    .setTitle('사내교육 신청')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function getOrCreateSheet(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+  }
+  return sheet;
+}
+
+function saveSubmission(formData) {
+  const sheet = getOrCreateSheet('Submissions', ['ID', '제출일시', '이름', '부서', '교육과정', '사전질문', '상태']);
+
+  const id = 'EDU-' + Date.now();
+  const now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  sheet.appendRow([
+    id,
+    now,
+    formData.name || '',
+    formData.dept || '',
+    formData.course || '',
+    formData.question || '',
+    '신청완료'
+  ]);
+  return { success: true, id: id };
+}</pre>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 3-3', title: 'Index.html 파일 추가 & 붙여넣기', time: '3분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-1">1</div><div><h4>HTML 파일 생성</h4><p>Apps Script 좌측 '파일' 옆의 <strong>+ 버튼 → HTML</strong>을 클릭합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">2</div><div><h4>파일명 입력</h4><p>정확히 <code class="ic">Index</code> (첫 글자 대문자, <code class="ic">.html</code>은 자동 생성)를 입력하고 Enter를 누릅니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">3</div><div><h4>붙여넣기 &amp; 저장</h4><p>기본 태그를 모두 지우고 AI가 만든 <code class="ic">Index.html</code> 코드를 붙여넣은 뒤 <code class="ic">Ctrl + S</code>로 저장합니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · BASELINE CODE', title: '[기준 코드 #1-B] Index.html 1교시 완성본', time: '참고/복사',
+        html: `
+          <div class="box-code">
+            <div class="box-bar"><span>Index.html (1교시 기준 코드)</span><button class="copy-btn" onclick="copyText(this, 'b1b')">코드 복사</button></div>
+            <pre class="box-pre" id="b1b">&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: sans-serif; background: #f1f5f9; margin: 0; padding: 24px; }
+    .card { max-width: 520px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    h1 { font-size: 22px; margin: 0 0 18px; color: #0f172a; }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; color: #334155; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+    button { width: 100%; margin-top: 18px; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    button:disabled { background: #94a3b8; }
+    .msg { margin-top: 14px; padding: 12px; border-radius: 8px; display: none; font-size: 14px; }
+    .ok { background: #dcfce7; color: #166534; }
+    .err { background: #fee2e2; color: #991b1b; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="card"&gt;
+    &lt;h1&gt;사내 AI 교육 신청&lt;/h1&gt;
+    &lt;form id="eduForm"&gt;
+      &lt;label&gt;이름 *&lt;/label&gt;&lt;input id="name" required placeholder="홍길동"&gt;
+      &lt;label&gt;부서 *&lt;/label&gt;
+      &lt;select id="dept"&gt;&lt;option&gt;기획팀&lt;/option&gt;&lt;option&gt;개발팀&lt;/option&gt;&lt;option&gt;마케팅팀&lt;/option&gt;&lt;option&gt;영업팀&lt;/option&gt;&lt;option&gt;인사팀&lt;/option&gt;&lt;/select&gt;
+      &lt;label&gt;교육과정 *&lt;/label&gt;
+      &lt;select id="course"&gt;&lt;option&gt;AI 업무자동화&lt;/option&gt;&lt;option&gt;데이터 분석 기초&lt;/option&gt;&lt;option&gt;프롬프트 실무&lt;/option&gt;&lt;/select&gt;
+      &lt;label&gt;사전질문 (선택)&lt;/label&gt;&lt;textarea id="question" rows="3" placeholder="궁금한 점을 적어주세요"&gt;&lt;/textarea&gt;
+      &lt;button type="submit" id="submitBtn"&gt;신청서 제출&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div id="msg" class="msg"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+    document.getElementById('eduForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('msg');
+      btn.disabled = true; btn.textContent = '저장 중...'; msg.style.display = 'none';
+      const data = {
+        name: document.getElementById('name').value.trim(),
+        dept: document.getElementById('dept').value,
+        course: document.getElementById('course').value,
+        question: document.getElementById('question').value.trim()
+      };
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = '신청서 제출';
+          msg.className = 'msg ok'; msg.textContent = '신청 완료! 접수번호: ' + res.id; msg.style.display = 'block';
+          document.getElementById('eduForm').reset();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.textContent = '신청서 제출';
+          msg.className = 'msg err'; msg.textContent = '오류: ' + err.message; msg.style.display = 'block';
+        })
+        .saveSubmission(data);
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 4-1', title: '웹 앱 최초 배포하기', time: '5분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-1">1</div><div><h4>배포 메뉴 클릭</h4><p>Apps Script 우측 상단 파란색 <strong>배포 → 새 배포</strong>를 클릭합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">2</div><div><h4>유형 선택</h4><p>왼쪽 '유형 선택' 옆 톱니바퀴 아이콘 → <strong>웹 앱</strong>을 선택합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">3</div><div><h4>옵션 2가지 설정</h4><p>• 다음 사용자로 실행: <strong>나(본인 이메일)</strong><br/>• 액세스 권한이 있는 사용자: <strong>모든 사용자</strong> (사내 정책상 막혀 있으면 '조직 내 모든 사용자')</p></div></div>
+            <div class="step"><div class="step-badge bg-1">4</div><div><h4>배포 버튼 클릭</h4><p><strong>배포</strong>를 누르면 권한 승인 팝업이 뜹니다. (다음 슬라이드 참고)</p></div></div>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · STEP 4-2', title: 'Google 권한 승인 화면 통과하기 (최초 1회)', time: '3분',
+        html: `
+          <p class="lead"><strong>경고 화면이 떠도 절대 놀라지 마세요!</strong> 해킹이 아니라, 방금 내가 만든 따끈따끈한 프로그램이라 구글이 아직 몰라서 <em>'정말 내 시트에 써도 되나요?'</em>라고 한 번 물어보는 정상 절차입니다.</p>
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-1">1</div><div><h4>액세스 승인 클릭</h4><p>팝업에서 <strong>액세스 승인</strong> → 본인 Google 계정을 선택합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">2</div><div><h4>경고 화면에서 '고급' 클릭</h4><p>'Google에서 확인하지 않은 앱' 화면이 나오면 당황하지 말고 왼쪽 아래 작은 글씨 <strong>고급</strong>을 클릭합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-1">3</div><div><h4>안전하지 않음으로 이동 → 허용</h4><p>하단 <strong>사내교육시스템(안전하지 않음)(으)로 이동</strong> 클릭 → 다음 화면에서 <strong>허용</strong>을 누르면 웹 앱 URL이 발급됩니다!</p></div></div>
+          </div>`
+      },
+      {
+        part: 1, kicker: '1교시 · VERIFY', title: '[1교시 검증] 신청 테스트 & 10분 휴식', time: '5분',
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <h3>지금 바로 확인하세요</h3>
+              <ol>
+                <li>발급된 <strong>웹 앱 URL</strong>을 복사해 새 탭에서 엽니다. (메모장에도 저장해 두세요!)</li>
+                <li>서로 다른 부서/과정으로 <strong>테스트 신청 3건</strong>을 제출합니다.</li>
+                <li>Google Sheets <code class="ic">Submissions</code> 탭에 2~4행이 실시간으로 쌓였는지 확인합니다.</li>
+              </ol>
+            </div>
+            <div class="card">
+              <h3>1교시 완료 체크리스트</h3>
+              <ul>
+                <li>✅ <code class="ic">Submissions</code> 시트 7개 컬럼 생성</li>
+                <li>✅ 웹 앱 URL 발급 완료</li>
+                <li>✅ 신청 데이터 3건 시트 적재 확인</li>
+              </ul>
+              <p style="margin-top:10px;"><strong>모두 완료되셨다면 10분 휴식 후 2교시(관리자 대시보드)로 넘어갑니다!</strong></p>
+            </div>
+          </div>`
+      },
+
+      /* ================= PART 2 (25~40) ================= */
+      {
+        part: 2, mode: 'section', title: '[2교시 시작] 관리자 대시보드 & 양방향 연동',
+        html: `
+          <span class="big-tag">PART 2 · 2교시 (50분)</span>
+          <h1 class="big-h1">관리자 대시보드 구현<br/>&amp; ?page=admin 양방향 연동</h1>
+          <p class="lead">방금 쌓인 시트 데이터를 읽어와 KPI 요약 카드, 부서 필터, 원클릭 '수료 처리' 기능을 갖춘 관리자 화면을 같은 프로젝트에 통합합니다.</p>
+          <div class="meta-grid">
+            <div class="meta-card"><div class="lbl">접속 주소</div><div class="val">기존 URL + ?page=admin</div></div>
+            <div class="meta-card"><div class="lbl">추가 파일</div><div class="val">Admin.html</div></div>
+            <div class="meta-card"><div class="lbl">핵심 습관</div><div class="val">배포 관리 → 새 버전</div></div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · CONCEPT', title: 'doGet(e)에서 ?page=admin 분기 원리', time: '3분',
+        html: `
+          <p class="lead">사용자가 주소창에 <code class="ic">.../exec?page=admin</code>을 입력하면 Google Apps Script는 <code class="ic">doGet(e)</code>의 매개변수 <code class="ic">e.parameter.page</code>에 <code class="ic">'admin'</code>을 담아 전달합니다.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>doGet(e) 분기 동작 흐름</span></div>
+            <pre class="box-pre">URL: .../exec?page=admin
+  ↓
+e.parameter.page === 'admin'
+  ↓
+fileMap['admin'] === 'Admin'
+  ↓
+HtmlService.createHtmlOutputFromFile('Admin')  // Admin.html 반환!</pre>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · CONCEPT', title: '안내 데스크(fileMap) 구조가 편한 이유', time: '2분',
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <h3>건물 안내판(fileMap)처럼 한눈에 관리</h3>
+              <ul>
+                <li>화면이 4개, 10개로 늘어나도 <code class="ic">fileMap</code>에 한 줄만 추가하면 끝입니다.</li>
+                <li>없는 페이지(<code class="ic">?page=abc</code>)로 들어와도 <code class="ic">|| 'Index'</code>로 안전하게 기본 화면을 보여줍니다.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>오늘 최종 fileMap 모습</h3>
+              <p><code class="ic">index: 'Index'</code> (1교시)<br/>
+              <code class="ic">admin: 'Admin'</code> (2교시)<br/>
+              <code class="ic">kiosk: 'Kiosk'</code> (3교시)<br/>
+              <code class="ic">staff: 'Staff'</code> (3교시)</p>
+            </div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · TROUBLESHOOTING TIP', title: '초보자 단골 실수 예방: 날짜 때문에 화면이 하얗게 나올 때', time: '3분',
+        html: `
+          <p class="lead">GAS 대시보드 실습에서 가장 많이 겪는 버그는 <strong>"시트에는 데이터가 있는데 대시보드가 텅 비어 나오는 현상"</strong>입니다.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>원인</h3>
+              <p>구글 시트의 날짜 칸을 그냥 읽어오면 특수한 '날짜 데이터'로 취급되어 화면으로 전달할 때 오류가 나며 <strong>대시보드가 텅 비어 보이는 현상</strong>이 생깁니다.</p>
+            </div>
+            <div class="card">
+              <h3>해결법 (2가지 중 택 1)</h3>
+              <ul>
+                <li><strong>가장 쉬운 해결법:</strong> AI에게 <em>"시트 값을 <code class="ic">getDisplayValues()</code>로 글자 그대로 읽어줘"</em>라고 요청하면 100% 해결됩니다! (프롬프트 #2에 이미 넣어두었습니다.)</li>
+                <li><strong>방법 B:</strong> 날짜 컬럼을 <code class="ic">String(row[1])</code> 또는 <code class="ic">Utilities.formatDate</code>로 변환</li>
+              </ul>
+            </div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · DESIGN', title: '관리자 대시보드 요구사항 설계', time: '2분',
+        html: `
+          <div class="grid-3">
+            <div class="card"><h3>1. 상단 KPI 카드</h3><p>• 총 신청자 수<br/>• 신청완료 건수<br/>• 수료 완료 건수</p></div>
+            <div class="card"><h3>2. 필터 &amp; 검색</h3><p>• 부서별 드롭다운 필터<br/>• 이름 실시간 검색창<br/>• 새로고침 버튼</p></div>
+            <div class="card"><h3>3. 상태 변경 액션</h3><p>행마다 <strong>[수료 처리] / [취소]</strong> 버튼 → 클릭 시 시트 G열 즉시 업데이트</p></div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · STEP 1-2', title: '[프롬프트 #2] 관리자 대시보드 생성', time: '5분',
+        html: `
+          <p class="lead"><strong>1교시에 쓰던 같은 AI Studio 대화창</strong>에 아래 프롬프트를 이어서 붙여넣으세요.</p>
+          <div class="box-code">
+            <div class="box-bar">
+              <span>PROMPT #2 — Code.gs 업데이트 + Admin.html</span>
+              <button class="copy-btn" onclick="copyText(this, 'p2')">프롬프트 복사</button>
+            </div>
+            <pre class="box-pre" id="p2">방금 만든 사내교육 프로젝트에 구글 시트('Submissions') 데이터를 실제로 읽어오는 '관리자 웹페이지(Admin.html)'를 추가해줘.
+수정된 \`Code.gs\` 전체 코드와, 새로 만들 \`Admin.html\` 전체 코드를 각각 작성해줘.
+
+[요청사항]
+1. \`Code.gs\`:
+   - \`?page=admin\` 접속 시 \`Admin.html\` 열기
+   - \`getDashboardData()\` 함수: \`Submissions\` 시트 데이터를 \`getDisplayValues()\`로 글자 그대로 읽어 최신순 배열로 반환
+   - \`updateStatus(id, newStatus)\` 함수: 해당 ID 행의 상태를 수정
+2. \`Admin.html\` (React/TSX·분리 파일 금지, <style>/<script> 포함 단일 순수 HTML 1개, 가짜 데이터 금지, 반드시 \`google.script.run\` 호출):
+   - 페이지가 열리면 \`getDashboardData()\`를 호출해 요약 카드(총 신청자, 수료 완료)와 신청자 표를 보여줘.
+   - 부서별 필터, 새로고침 버튼, 각 줄마다 [수료 처리] 버튼(\`updateStatus\` 호출) 추가.</pre>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · STEP 2-1', title: 'Code.gs에 조회·수정 함수 반영하기', time: '4분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-2">1</div><div><h4>Code.gs 전체 교체</h4><p>Apps Script 편집기에서 <code class="ic">Code.gs</code>를 열고 AI가 업데이트한 전체 코드로 교체한 뒤 <code class="ic">Ctrl + S</code>로 저장합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-2">2</div><div><h4>함수 4개 존재 여부 확인</h4><p>상단 함수 드롭다운에 <code class="ic">doGet</code>, <code class="ic">saveSubmission</code>, <code class="ic">getDashboardData</code>, <code class="ic">updateStatus</code> 4개가 모두 보이면 정상입니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · BASELINE CODE', title: '[기준 코드 #2-A] Code.gs 2교시 완성본', time: '참고/복사',
+        html: `
+          <div class="box-code">
+            <div class="box-bar"><span>Code.gs (2교시 기준 코드)</span><button class="copy-btn" onclick="copyText(this, 'b2a')">코드 복사</button></div>
+            <pre class="box-pre" id="b2a">function doGet(e) {
+  const page = (e && e.parameter && e.parameter.page) ? e.parameter.page : 'index';
+  const fileMap = { index: 'Index', admin: 'Admin' };
+  const fileName = fileMap[page] || 'Index';
+  return HtmlService.createHtmlOutputFromFile(fileName)
+    .setTitle('사내교육 시스템')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function getOrCreateSheet(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+  }
+  return sheet;
+}
+
+function saveSubmission(formData) {
+  const sheet = getOrCreateSheet('Submissions', ['ID', '제출일시', '이름', '부서', '교육과정', '사전질문', '상태']);
+  const id = 'EDU-' + Date.now();
+  const now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  sheet.appendRow([id, now, formData.name || '', formData.dept || '', formData.course || '', formData.question || '', '신청완료']);
+  return { success: true, id: id };
+}
+
+function getDashboardData() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Submissions');
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return [];
+  const rows = sheet.getRange(2, 1, lastRow - 1, 7).getDisplayValues();
+  return rows.map(r =&gt; ({
+    id: r[0], timestamp: r[1], name: r[2], dept: r[3], course: r[4], question: r[5], status: r[6]
+  })).reverse();
+}
+
+function updateStatus(id, newStatus) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Submissions');
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return { success: false };
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  for (let i = 0; i &lt; ids.length; i++) {
+    if (ids[i][0] === id) {
+      sheet.getRange(i + 2, 7).setValue(newStatus);
+      return { success: true };
+    }
+  }
+  return { success: false };
+}</pre>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · STEP 2-3', title: 'Admin.html 파일 추가 & 붙여넣기', time: '3분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-2">1</div><div><h4>새 HTML 파일 생성</h4><p>좌측 파일 목록 <strong>+ 버튼 → HTML</strong> 클릭 후 이름을 정확히 <code class="ic">Admin</code>으로 입력합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-2">2</div><div><h4>코드 붙여넣기 &amp; 저장</h4><p>기본 태그 삭제 후 AI가 생성한 <code class="ic">Admin.html</code>을 붙여넣고 <code class="ic">Ctrl + S</code>로 저장합니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · BASELINE CODE', title: '[기준 코드 #2-B] Admin.html 2교시 완성본', time: '참고/복사',
+        html: `
+          <div class="box-code">
+            <div class="box-bar"><span>Admin.html (2교시 기준 코드)</span><button class="copy-btn" onclick="copyText(this, 'b2b')">코드 복사</button></div>
+            <pre class="box-pre" id="b2b">&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: sans-serif; background: #f8fafc; margin: 0; padding: 24px; color: #0f172a; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+    .kpi { background: #fff; padding: 18px; border-radius: 12px; border: 1px solid #e2e8f0; }
+    .kpi .n { font-size: 28px; font-weight: 800; color: #2563eb; margin-top: 4px; }
+    .bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    select, input, button { padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; }
+    button { background: #0f172a; color: #fff; border: none; cursor: pointer; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; font-size: 13px; }
+    th { background: #f1f5f9; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .b-done { background: #dcfce7; color: #166534; }
+    .b-wait { background: #dbeafe; color: #1e40af; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; background: #0f766e; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="wrap"&gt;
+    &lt;h1&gt;사내교육 관리자 대시보드&lt;/h1&gt;
+    &lt;div class="kpis"&gt;
+      &lt;div class="kpi"&gt;&lt;div&gt;총 신청자&lt;/div&gt;&lt;div class="n" id="kTotal"&gt;0&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="kpi"&gt;&lt;div&gt;신청완료&lt;/div&gt;&lt;div class="n" id="kWait"&gt;0&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="kpi"&gt;&lt;div&gt;수료 완료&lt;/div&gt;&lt;div class="n" id="kDone"&gt;0&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="bar"&gt;
+      &lt;select id="deptFilter" onchange="render()"&gt;&lt;option value=""&gt;전체 부서&lt;/option&gt;&lt;option&gt;기획팀&lt;/option&gt;&lt;option&gt;개발팀&lt;/option&gt;&lt;option&gt;마케팅팀&lt;/option&gt;&lt;option&gt;영업팀&lt;/option&gt;&lt;option&gt;인사팀&lt;/option&gt;&lt;/select&gt;
+      &lt;input id="search" placeholder="이름 검색" oninput="render()"&gt;
+      &lt;button onclick="loadData()"&gt;새로고침&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;table&gt;
+      &lt;thead&gt;&lt;tr&gt;&lt;th&gt;제출일시&lt;/th&gt;&lt;th&gt;이름&lt;/th&gt;&lt;th&gt;부서&lt;/th&gt;&lt;th&gt;과정&lt;/th&gt;&lt;th&gt;사전질문&lt;/th&gt;&lt;th&gt;상태&lt;/th&gt;&lt;th&gt;관리&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody id="tbody"&gt;&lt;tr&gt;&lt;td colspan="7"&gt;불러오는 중...&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+    let allRows = [];
+    function loadData() {
+      google.script.run.withSuccessHandler(function(data) { allRows = data || []; render(); }).getDashboardData();
+    }
+    function setStatus(id, st) {
+      google.script.run.withSuccessHandler(loadData).updateStatus(id, st);
+    }
+    function render() {
+      const dept = document.getElementById('deptFilter').value;
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      document.getElementById('kTotal').textContent = allRows.length;
+      document.getElementById('kWait').textContent = allRows.filter(r =&gt; r.status === '신청완료').length;
+      document.getElementById('kDone').textContent = allRows.filter(r =&gt; r.status === '수료').length;
+      const list = allRows.filter(r =&gt; (!dept || r.dept === dept) &amp;&amp; (!q || r.name.toLowerCase().includes(q)));
+      const tb = document.getElementById('tbody');
+      tb.innerHTML = list.length ? list.map(r =&gt; \`&lt;tr&gt;
+        &lt;td&gt;\${r.timestamp}&lt;/td&gt;&lt;td&gt;&lt;strong&gt;\${r.name}&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;\${r.dept}&lt;/td&gt;&lt;td&gt;\${r.course}&lt;/td&gt;&lt;td&gt;\${r.question}&lt;/td&gt;
+        &lt;td&gt;&lt;span class="badge \${r.status==='수료'?'b-done':'b-wait'}"&gt;\${r.status}&lt;/span&gt;&lt;/td&gt;
+        &lt;td&gt;&lt;button class="btn-sm" onclick="setStatus('\${r.id}','\${r.status==='수료'?'신청완료':'수료'}')"&gt;\${r.status==='수료'?'복구':'수료 처리'}&lt;/button&gt;&lt;/td&gt;
+      &lt;/tr&gt;\`).join('') : '&lt;tr&gt;&lt;td colspan="7"&gt;데이터가 없습니다.&lt;/td&gt;&lt;/tr&gt;';
+    }
+    loadData();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · STEP 3-1', title: '★필수★ 배포 관리 → 새 버전 배포 절차', time: '3분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-2">1</div><div><h4>배포 관리 열기</h4><p>우측 상단 <strong>배포 → 배포 관리</strong>를 클릭합니다. ('새 배포'가 아닙니다!)</p></div></div>
+            <div class="step"><div class="step-badge bg-2">2</div><div><h4>수정(연필) 아이콘 클릭</h4><p>활성 배포 목록 우측 상단의 <strong>연필 아이콘(수정)</strong>을 누릅니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-2">3</div><div><h4>버전 → '새 버전' 선택 후 배포</h4><p>버전 드롭다운을 <strong>새 버전</strong>으로 바꾸고(설명: '2교시 관리자 추가') <strong>배포</strong>를 클릭합니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · CONCEPT', title: '왜 "새 배포"가 아니라 "새 버전"을 쓸까?', time: '2분',
+        html: `
+          <div class="grid-2">
+            <div class="card"><h3>새 배포 (New Deployment)</h3><p>매번 <strong>완전히 새로운 URL</strong>이 발급됩니다. 이미 공유한 QR코드나 북마크 링크가 모두 옛날 버전에 머무르게 됩니다.</p></div>
+            <div class="card"><h3>배포 관리 → 새 버전 (권장)</h3><p><strong>기존 URL은 그대로 유지</strong>되면서 내부 코드만 최신 버전으로 교체됩니다. 실무에서는 항상 이 방식을 씁니다.</p></div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · VERIFY 1', title: '[통합 테스트 1] 입력 → 대시보드 실시간 확인', time: '4분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-2">1</div><div><h4>관리자 URL 열기</h4><p>1교시 URL 뒤에 <code class="ic">?page=admin</code>을 붙여 새 탭에서 엽니다. 1교시에 넣은 3건이 보이면 성공!</p></div></div>
+            <div class="step"><div class="step-badge bg-2">2</div><div><h4>교육생 탭에서 1건 추가</h4><p>교육생 URL 탭에서 신규 신청 1건을 제출합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-2">3</div><div><h4>관리자 탭 새로고침</h4><p>관리자 화면의 <strong>새로고침</strong> 버튼을 눌러 총 신청자가 4명으로 늘었는지 확인합니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · VERIFY 2', title: '[통합 테스트 2] 상태 변경 → 시트 역반영 확인', time: '4분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-2">1</div><div><h4>수료 처리 클릭</h4><p>관리자 대시보드에서 아무 교육생 1명의 <strong>[수료 처리]</strong> 버튼을 클릭합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-2">2</div><div><h4>대시보드 KPI 변화 확인</h4><p>상태 배지가 초록색 <code class="ic">수료</code>로 바뀌고 상단 '수료 완료' 숫자가 +1 되는지 확인합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-2">3</div><div><h4>Google Sheets 확인</h4><p><code class="ic">Submissions</code> 시트로 돌아가 해당 행의 <strong>G열(상태)</strong>이 <code class="ic">수료</code>로 바뀌었는지 확인합니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · BONUS', title: '[보너스 프롬프트 #2-B] 대시보드 업그레이드 (선택)', time: '3분',
+        html: `
+          <p class="lead">진도가 빠른 분은 AI Studio에 아래 프롬프트를 추가해 대시보드를 고도화해 보세요.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>BONUS PROMPT — 부서별 차트 + CSV 다운로드</span><button class="copy-btn" onclick="copyText(this, 'p2b')">프롬프트 복사</button></div>
+            <pre class="box-pre" id="p2b">방금 만든 Admin.html에 아래 2가지 기능을 추가해줘.
+1. KPI 카드 아래에 CSS 막대그래프로 '부서별 신청 인원 현황' 시각화 추가 (외부 차트 라이브러리 없이 순수 HTML/CSS로 구현)
+2. 필터링된 현재 테이블 데이터를 UTF-8 BOM이 포함된 CSV 파일로 즉시 다운로드하는 [엑셀(CSV) 다운로드] 버튼 추가</pre>
+          </div>`
+      },
+      {
+        part: 2, kicker: '2교시 · CHECKPOINT', title: '2교시 정리 체크리스트 & 10분 휴식', time: '2분',
+        html: `
+          <div class="card">
+            <h3>2교시 완료 체크리스트</h3>
+            <ul>
+              <li>✅ <code class="ic">.../exec</code> → 교육생 신청 화면 정상 동작</li>
+              <li>✅ <code class="ic">.../exec?page=admin</code> → 관리자 대시보드 정상 동작</li>
+              <li>✅ 관리자 화면에서 '수료 처리' 클릭 시 Google Sheets G열 변경 확인</li>
+            </ul>
+          </div>
+          <div class="callout tip"><strong>잠시 10분 휴식 후 3교시!</strong> 마지막 1시간에는 지금 만든 이 구조 그대로 <strong>카페 키오스크(고객 주문 + 직원 주방 화면)</strong>로 변형해 봅니다.</div>`
+      },
+
+      /* ================= PART 3 (41~55) ================= */
+      {
+        part: 3, mode: 'section', title: '[3교시 시작] 카페 키오스크 시스템 변형 실습',
+        html: `
+          <span class="big-tag">PART 3 · 3교시 (50~60분)</span>
+          <h1 class="big-h1">응용 실습: 카페 키오스크<br/>(고객 주문 · 시트 저장 · 직원 화면)</h1>
+          <p class="lead">같은 아키텍처(입력 → 시트 → 관리)를 전혀 다른 도메인인 카페 주문 시스템으로 1시간 안에 전환합니다.</p>
+          <div class="meta-grid">
+            <div class="meta-card"><div class="lbl">실습 순서</div><div class="val">주문 → 코드연동 → 직원화면</div></div>
+            <div class="meta-card"><div class="lbl">추가 화면</div><div class="val">Kiosk.html + Staff.html</div></div>
+            <div class="meta-card"><div class="lbl">실습 하이라이트</div><div class="val">2인 1조 실시간 주문 테스트</div></div>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · DESIGN', title: '도메인 매핑: 사내교육 ↔ 카페 키오스크', time: '3분',
+        html: `
+          <p class="lead">실무에서 AI로 시스템을 빠르게 복제·변형하는 핵심은 <strong>기존 구조와 새 도메인을 1:1로 매핑</strong>하는 것입니다.</p>
+          <table>
+            <thead><tr><th>구성 요소</th><th>1~2교시 (사내교육)</th><th>3교시 (카페 키오스크)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>DB 시트</strong></td><td><code class="ic">Submissions</code></td><td><code class="ic">Orders</code></td></tr>
+              <tr><td><strong>입력 화면</strong></td><td><code class="ic">Index.html</code> (텍스트 폼)</td><td><code class="ic">Kiosk.html</code> (메뉴 카드 + 장바구니)</td></tr>
+              <tr><td><strong>관리 화면</strong></td><td><code class="ic">Admin.html</code> (수동 새로고침)</td><td><code class="ic">Staff.html</code> (10초 자동 폴링 + 매출 집계)</td></tr>
+              <tr><td><strong>상태 흐름</strong></td><td>신청완료 → 수료</td><td><strong>접수 → 제조중 → 완료</strong></td></tr>
+            </tbody>
+          </table>`
+      },
+      {
+        part: 3, kicker: '3교시 · DESIGN', title: '카페 주문 진행 3단계 흐름', time: '2분',
+        html: `
+          <div class="flow">
+            <div class="flow-node"><h4>1. 접수 (초기값)</h4><p>고객이 키오스크에서<br/>주문하기 클릭 시 자동 저장</p></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node hl"><h4>2. 제조중</h4><p>직원이 [제조 시작] 클릭<br/>주방에서 음료 제조 진행</p></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><h4>3. 완료</h4><p>직원이 [완료 처리] 클릭<br/>대기 목록에서 완료 탭으로 이동</p></div>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · STEP 1-1', title: 'Orders 시트도 Code.gs가 자동으로 만들어줍니다!', time: '3분',
+        html: `
+          <p class="lead">시트 탭을 직접 만들 필요 없습니다! 첫 주문이 들어오면 <code class="ic">Orders</code> 탭과 아래 7개 제목이 <strong>자동 생성</strong>됩니다.</p>
+          <table>
+            <thead><tr><th>A1</th><th>B1</th><th>C1</th><th>D1</th><th>E1</th><th>F1</th><th>G1</th></tr></thead>
+            <tbody>
+              <tr><td><strong>주문번호</strong></td><td><strong>주문시각</strong></td><td><strong>메뉴내역</strong></td><td><strong>옵션</strong></td><td><strong>총수량</strong></td><td><strong>총금액</strong></td><td><strong>상태</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="callout info"><strong>팁:</strong> <code class="ic">Submissions</code> 시트는 그대로 둡니다. 하나의 스프레드시트 안에 시트 탭 2개로 2개 시스템을 동시에 운영합니다.</div>`
+      },
+      {
+        part: 3, kicker: '3교시 · DESIGN', title: '키오스크 메뉴 & 장바구니 데이터 구조', time: '2분',
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <h3>기본 메뉴 6종</h3>
+              <ul>
+                <li>아메리카노 — 4,000원</li>
+                <li>카페라떼 — 4,500원</li>
+                <li>바닐라라떼 — 5,000원</li>
+                <li>딸기라떼 — 5,500원</li>
+                <li>레몬에이드 — 5,000원</li>
+                <li>치즈케이크 — 6,000원</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>장바구니 → 시트 저장 형태</h3>
+              <p>• <strong>메뉴내역:</strong> <code class="ic">아메리카노(ICE) x2, 치즈케이크 x1</code><br/>
+              • <strong>옵션:</strong> <code class="ic">ICE/기본</code><br/>
+              • <strong>총수량:</strong> <code class="ic">3</code> / <strong>총금액:</strong> <code class="ic">14000</code></p>
+            </div>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · STEP 2-1', title: '[프롬프트 #3-A] 1단계: 주문 페이지(Kiosk.html) 먼저 만들기', time: '5분',
+        html: `
+          <p class="lead">1~2교시와 똑같이 <strong>① 고객 주문 페이지(Kiosk) → ② Code.gs 연동(시트 자동생성) → ③ 직원 화면(Staff)</strong> 순서로 만듭니다.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>PROMPT #3-A — Kiosk.html (고객 주문 화면)</span><button class="copy-btn" onclick="copyText(this, 'p3a')">프롬프트 복사</button></div>
+            <pre class="box-pre" id="p3a">아주 간단한 '카페 주문 키오스크(Kiosk.html)' 웹페이지를 만들어줘.
+- React/TSX나 별도 CSS·JS 파일로 나누지 말고, 반드시 <style>과 <script>를 모두 합친 단일 순수 HTML 파일 1개(<!DOCTYPE html>...)로 작성해줘.
+구글 앱스 스크립트 웹 앱에서 실제로 동작해야 해.
+
+[화면에 들어갈 내용]
+- 제목: 사내 카페 키오스크
+- 메뉴 선택 버튼 4개: 아메리카노(4,000원), 카페라떼(4,500원), 바닐라라떼(5,000원), 레몬에이드(5,000원)
+- 수량 선택(1~5잔) 및 주문자 이름 입력 칸
+
+[중요: 실제 저장 연결]
+- 가짜 저장(setTimeout 등) 금지!
+- [주문하기] 버튼을 누르면 반드시 \`google.script.run\`으로 서버의 \`createOrder(data)\` 함수를 호출해줘.
+- \`data\`는 \`{ customer, menu, qty, total }\` 형태로 넘겨줘.
+- 성공 시 발급된 주문번호 알림 표시, 실패 시 \`alert\`로 오류 표시.</pre>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · STEP 2-2', title: '[프롬프트 #3-B] 2단계: Code.gs 연동 (Orders 시트 자동 생성)', time: '6분',
+        html: `
+          <div class="box-code">
+            <div class="box-bar"><span>PROMPT #3-B — Code.gs 키오스크 연동 (시트 자동생성 포함)</span><button class="copy-btn" onclick="copyText(this, 'p3b')">프롬프트 복사</button></div>
+            <pre class="box-pre" id="p3b">방금 만든 Kiosk.html의 \`createOrder(data)\` 호출을 받아 구글 시트에 저장하도록, 기존 \`Code.gs\`에 키오스크 기능을 추가한 전체 \`Code.gs\` 코드를 만들어줘.
+(기존 사내교육 Index, Admin 기능은 그대로 유지해줘!)
+
+[추가할 기능]
+1. \`doGet(e)\`: \`?page=kiosk\` → \`Kiosk.html\`, \`?page=staff\` → \`Staff.html\` 연결
+2. \`Orders\` 시트 탭이 없으면 자동으로 새 탭을 만들고 첫 줄 제목(\`[주문번호, 주문시각, 주문자, 메뉴, 수량, 금액, 상태]\`)을 넣어줘.
+3. \`createOrder(data)\`: \`Orders\` 시트에 주문번호(\`ORD-001\` 순서), 한국 시각, \`data.customer\`, \`data.menu\`, \`data.qty\`, \`data.total\`, \`'접수'\`를 \`appendRow\`로 저장하고 \`{ success: true, orderId }\` 반환.
+4. \`getOrders()\`: \`Orders\` 시트 데이터를 \`getDisplayValues()\`로 읽어 최신순 반환.
+5. \`updateOrderStatus(orderId, newStatus)\`: 해당 주문번호 행의 상태를 수정.</pre>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · STEP 2-3', title: '[프롬프트 #3-C] 3단계: 직원 화면(Staff.html) 만들기', time: '6분',
+        html: `
+          <div class="box-code">
+            <div class="box-bar"><span>PROMPT #3-C — Staff.html</span><button class="copy-btn" onclick="copyText(this, 'p3c')">프롬프트 복사</button></div>
+            <pre class="box-pre" id="p3c">방금 만든 \`Code.gs\`와 연결해서 \`Orders\` 시트 데이터를 실제로 읽고 관리하는 '직원용 웹페이지(Staff.html)'를 만들어줘.
+- React/TSX나 별도 CSS·JS 파일로 나누지 말고, 반드시 <style>과 <script>를 모두 합친 단일 순수 HTML 파일 1개(<!DOCTYPE html>...)로 작성해줘.
+
+[요청사항]
+- 가짜 데이터 금지! 반드시 \`google.script.run\`으로 \`getOrders()\`와 \`updateOrderStatus(orderId, '완료')\`를 호출해줘.
+- 맨 위 요약: 대기(접수) 건수, 완료 건수 + [새로고침] 버튼
+- 최신 주문부터 표 또는 카드로 표시: 주문번호, 시각, 주문자, 메뉴, 수량, 금액, 상태
+- 각 주문마다 [완료 처리] 버튼 클릭 시 \`updateOrderStatus\` 호출 후 화면 자동 갱신.</pre>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · STEP 3-1', title: '파일 반영: Code.gs 교체 + Kiosk / Staff 추가', time: '5분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-3">1</div><div><h4>Code.gs 업데이트</h4><p>Apps Script의 <code class="ic">Code.gs</code>를 3-A 결과로 교체하고 저장합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-3">2</div><div><h4>Kiosk.html 생성</h4><p><strong>+ → HTML</strong> → 이름 <code class="ic">Kiosk</code> 입력 → 3-B 코드 붙여넣기 &amp; 저장.</p></div></div>
+            <div class="step"><div class="step-badge bg-3">3</div><div><h4>Staff.html 생성</h4><p><strong>+ → HTML</strong> → 이름 <code class="ic">Staff</code> 입력 → 3-C 코드 붙여넣기 &amp; 저장.</p></div></div>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · BASELINE CODE', title: '[기준 코드 #3] Code.gs 키오스크 추가 함수 모음', time: '참고/복사',
+        html: `
+          <p class="lead">서버 함수에 오류가 나면 <code class="ic">doGet</code>의 <code class="ic">fileMap</code>에 <code class="ic">kiosk: 'Kiosk', staff: 'Staff'</code>를 추가하고 아래 3개 함수를 <code class="ic">Code.gs</code> 맨 아래에 붙여넣으세요.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>Code.gs — 키오스크 함수 3종</span><button class="copy-btn" onclick="copyText(this, 'b3')">코드 복사</button></div>
+            <pre class="box-pre" id="b3">function createOrder(orderData) {
+  const sheet = getOrCreateSheet('Orders', ['주문번호', '주문시각', '메뉴내역', '옵션', '총수량', '총금액', '상태']);
+  const orderId = 'ORD-' + String(sheet.getLastRow()).padStart(3, '0');
+  const now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  sheet.appendRow([
+    orderId, now, orderData.items || '', orderData.option || '-',
+    Number(orderData.qty) || 1, Number(orderData.total) || 0, '접수'
+  ]);
+  return { success: true, orderId: orderId };
+}
+
+function getOrders() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Orders');
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return [];
+  const rows = sheet.getRange(2, 1, lastRow - 1, 7).getDisplayValues();
+  return rows.map(r =&gt; ({
+    orderId: r[0], time: r[1], items: r[2], option: r[3],
+    qty: Number(r[4]) || 0, total: Number(String(r[5]).replace(/,/g, '')) || 0, status: r[6]
+  })).reverse();
+}
+
+function updateOrderStatus(orderId, newStatus) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Orders');
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return { success: false };
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  for (let i = 0; i &lt; ids.length; i++) {
+    if (ids[i][0] === orderId) {
+      sheet.getRange(i + 2, 7).setValue(newStatus);
+      return { success: true };
+    }
+  }
+  return { success: false };
+}</pre>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · STEP 3-3', title: '새 버전 배포 & 4개 URL 최종 확인', time: '3분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-3">1</div><div><h4>배포 관리 → 수정 → 새 버전 → 배포</h4><p>설명란에 '3교시 키오스크 추가'를 적고 배포합니다.</p></div></div>
+            <div class="step"><div class="step-badge bg-3">2</div><div><h4>4개 주소 모두 정상 오픈 확인</h4><p>• <code class="ic">?page=index</code> (사내교육 신청)<br/>• <code class="ic">?page=admin</code> (사내교육 관리자)<br/>• <code class="ic">?page=kiosk</code> (카페 키오스크)<br/>• <code class="ic">?page=staff</code> (카페 직원 화면)</p></div></div>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · CROSS TEST 1', title: '[2인 1조 테스트 1] 고객 주문 → 직원 자동 수신', time: '5분',
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <h3>역할 A: 고객 (스마트폰 권장)</h3>
+              <ol>
+                <li><code class="ic">웹앱URL?page=kiosk</code> 접속</li>
+                <li>아메리카노(ICE) 2잔 + 치즈케이크 1개 장바구니 담기</li>
+                <li><strong>[주문하기]</strong> 클릭 후 팝업에 뜬 <code class="ic">ORD-001</code> 확인</li>
+              </ol>
+            </div>
+            <div class="card">
+              <h3>역할 B: 직원 (노트북)</h3>
+              <ol>
+                <li><code class="ic">웹앱URL?page=staff</code> 열어두기</li>
+                <li>손대지 않고 최대 10초 안에 <code class="ic">ORD-001</code> 카드가 자동 등장하는지 확인!</li>
+              </ol>
+            </div>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · CROSS TEST 2', title: '[2인 1조 테스트 2] 제조 → 완료 → 매출 집계', time: '5분',
+        html: `
+          <div class="steps">
+            <div class="step"><div class="step-badge bg-3">1</div><div><h4>제조 시작 클릭</h4><p>직원 화면에서 <code class="ic">ORD-001</code>의 <strong>[제조 시작]</strong> 클릭 → 상단 '제조중' 건수 +1 확인.</p></div></div>
+            <div class="step"><div class="step-badge bg-3">2</div><div><h4>완료 처리 클릭</h4><p><strong>[완료 처리]</strong> 클릭 → 완료 영역으로 이동 &amp; 상단 '총 매출액' 확인.</p></div></div>
+            <div class="step"><div class="step-badge bg-3">3</div><div><h4>역할 교대</h4><p>A와 B 역할을 바꿔 상대방 프로젝트 URL로도 1회 주문 테스트를 진행합니다.</p></div></div>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · BONUS', title: '[보너스 프롬프트 #3-D] 키오스크 기능 업그레이드', time: '3분',
+        html: `
+          <div class="box-code">
+            <div class="box-bar"><span>BONUS PROMPT — 알림음 + 주문 취소</span><button class="copy-btn" onclick="copyText(this, 'p3d')">프롬프트 복사</button></div>
+            <pre class="box-pre" id="p3d">Staff.html에 아래 2가지 기능을 추가해줘.
+1. 자동 새로고침 시 이전보다 '접수' 주문 건수가 늘어났으면 Web Audio API로 짧은 '띵동' 알림음 재생
+2. 각 주문 카드에 [주문 취소] 버튼 추가 (클릭 시 confirm 확인 후 상태를 '취소'로 변경, 총 매출액 집계에서는 '취소' 주문 제외)</pre>
+          </div>`
+      },
+      {
+        part: 3, kicker: '3교시 · TROUBLESHOOTING', title: '키오스크 실습 단골 오류 5가지 해결표', time: '3분',
+        html: `
+          <table>
+            <thead><tr><th>증상</th><th>원인</th><th>해결 방법</th></tr></thead>
+            <tbody>
+              <tr><td>새 페이지(?page=kiosk)가 Index로 열림</td><td>새 버전 미배포 또는 <code class="ic">fileMap</code> 누락</td><td><strong>배포 관리 → 새 버전</strong> 배포</td></tr>
+              <tr><td>주문하기 눌러도 반응 없음</td><td><code class="ic">Orders</code> 시트명 오타</td><td>하단 탭 이름 정확히 <code class="ic">Orders</code> 확인</td></tr>
+              <tr><td>총 매출액이 NaN으로 표시됨</td><td>시트 금액에 쉼표(,) 포함</td><td><code class="ic">String(val).replace(/,/g,'')</code> 처리</td></tr>
+              <tr><td>직원 화면이 10초마다 깜빡임</td><td>로딩 문구로 전체 DOM 초기화</td><td>데이터 수신 완료 시점에만 <code class="ic">innerHTML</code> 교체</td></tr>
+              <tr><td>모바일에서 글씨가 너무 작음</td><td>viewport 메타태그 누락</td><td><code class="ic">doGet</code>에 <code class="ic">.addMetaTag('viewport', ...)</code> 추가</td></tr>
+            </tbody>
+          </table>`
+      },
+
+      /* ================= PART 4 (56~60) ================= */
+      {
+        part: 4, kicker: 'EXTENSION 1', title: '실무 팁 1: 손님 2명이 동시에 주문해도 번호가 안 겹치게 하기', time: '2분',
+        html: `
+          <p class="lead">손님 2명이 동시에 주문 버튼을 누르면 같은 주문번호(<code class="ic">ORD-005</code>)가 발급될 수 있습니다. <code class="ic">LockService</code>로 1줄만 감싸면 해결됩니다.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>Code.gs — 동시성 제어 패턴</span><button class="copy-btn" onclick="copyText(this, 'e1')">코드 복사</button></div>
+            <pre class="box-pre" id="e1">function createOrderSafe(orderData) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000); // 최대 10초 대기
+  try {
+    return createOrder(orderData);
+  } finally {
+    lock.releaseLock();
+  }
+}</pre>
+          </div>`
+      },
+      {
+        part: 4, kicker: 'EXTENSION 2', title: '실무 팁 2: 지정된 담당자 이메일만 관리자 화면 열리게 하기', time: '2분',
+        html: `
+          <p class="lead"><code class="ic">?page=admin</code> 주소만 알면 누구나 들어올 수 있는 문제를 막기 위해, 사내 도메인 환경에서는 접속자 이메일을 검사할 수 있습니다.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>Code.gs — 관리자 화이트리스트 체크</span><button class="copy-btn" onclick="copyText(this, 'e2')">코드 복사</button></div>
+            <pre class="box-pre" id="e2">const ADMINS = ['manager@company.com', 'admin@company.com'];
+
+function doGet(e) {
+  const page = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.page) ? e.parameter.page : 'index';
+  if (page === 'admin' || page === 'staff') {
+    const email = Session.getActiveUser().getEmail();
+    if (!ADMINS.includes(email)) {
+      return HtmlService.createHtmlOutput('&lt;h2&gt;접근 권한이 없습니다.&lt;/h2&gt;');
+    }
+  }
+  // ... 기존 fileMap 분기
+}</pre>
+          </div>`
+      },
+      {
+        part: 4, kicker: 'EXTENSION 3', title: '실무 팁 3: 새 신청·주문이 들어오면 메일·슬랙으로 자동 알림 받기', time: '2분',
+        html: `
+          <p class="lead">저장 함수(<code class="ic">saveSubmission</code> / <code class="ic">createOrder</code>) 마지막 줄에 아래 코드를 넣으면 담당자에게 즉시 알림이 갑니다.</p>
+          <div class="box-code">
+            <div class="box-bar"><span>Code.gs — 이메일 &amp; Slack Webhook 알림</span><button class="copy-btn" onclick="copyText(this, 'e3')">코드 복사</button></div>
+            <pre class="box-pre" id="e3">// 1) 이메일 알림
+MailApp.sendEmail('admin@company.com', '[신규 주문] ' + orderId, orderData.items);
+
+// 2) Slack Webhook 알림
+UrlFetchApp.fetch('https://hooks.slack.com/services/YOUR/WEBHOOK/URL', {
+  method: 'post',
+  contentType: 'application/json',
+  payload: JSON.stringify({ text: '새 주문 접수: ' + orderId + ' / ' + orderData.items })
+});</pre>
+          </div>`
+      },
+      {
+        part: 4, kicker: 'NEXT STEP', title: 'GAS의 한계와 다음 단계 (언제 넘어갈까?)', time: '2분',
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <h3>GAS + Sheets로 충분한 경우</h3>
+              <ul>
+                <li>일일 사용자 5~100명 규모의 사내 업무 도구</li>
+                <li>행사 접수, 비품 신청, 교육 출결, 소규모 매장 주문</li>
+                <li>빠른 MVP 검증 및 비개발 부서 자체 운영</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>전용 백엔드/DB로 넘어갈 시점</h3>
+              <ul>
+                <li>행 데이터가 1만 건 이상 쌓여 시트 로딩이 느려질 때</li>
+                <li>외부 고객 대상 서비스, 결제 PG 연동, 세밀한 로그인 권한 필요 시</li>
+                <li><strong>추천 스택:</strong> Next.js/HTML + Supabase(PostgreSQL) + Vercel</li>
+              </ul>
+            </div>
+          </div>`
+      },
+      {
+        part: 4, mode: 'cover', title: '수료 & Q&A: 현업 적용 아이디어 5선',
+        html: `
+          <span class="big-tag">COMPLETED · 60 / 60 SLIDES</span>
+          <h1 class="big-h1">수고하셨습니다!<br/>오늘 익힌 패턴으로 내일 바로 적용해 보세요</h1>
+          <p class="lead"><strong>AI Studio(코드 생성) → Apps Script(?page= 분기) → Sheets(DB)</strong> 공식 하나로 아래 업무를 30분 안에 만들 수 있습니다.</p>
+          <div class="meta-grid" style="grid-template-columns: repeat(5, minmax(0,1fr)); max-width:100%;">
+            <div class="meta-card"><div class="lbl">아이디어 1</div><div class="val">사내 비품 신청</div></div>
+            <div class="meta-card"><div class="lbl">아이디어 2</div><div class="val">회의실 예약판</div></div>
+            <div class="meta-card"><div class="lbl">아이디어 3</div><div class="val">QR 출결 체크</div></div>
+            <div class="meta-card"><div class="lbl">아이디어 4</div><div class="val">고객 VOC 접수</div></div>
+            <div class="meta-card"><div class="lbl">아이디어 5</div><div class="val">사내 행사 투표</div></div>
+          </div>`
+      }
+    ];
+
+    let current = 0;
+    const frame = document.getElementById('slideFrame');
+    const progressFill = document.getElementById('progressFill');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const jumpInput = document.getElementById('jumpInput');
+    const pageBadgeTop = document.getElementById('pageBadgeTop');
+    const tocList = document.getElementById('tocList');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocBackdrop = document.getElementById('tocBackdrop');
+    const toast = document.getElementById('toast');
+    const partTabs = Array.from(document.querySelectorAll('.part-tab'));
+
+    function buildToc() {
+      tocList.innerHTML = '';
+      let lastPart = -1;
+      SLIDES.forEach((s, idx) => {
+        if (s.part !== lastPart) {
+          const g = document.createElement('div');
+          g.className = 'toc-group';
+          g.textContent = PARTS[s.part].name;
+          tocList.appendChild(g);
+          lastPart = s.part;
+        }
+        const btn = document.createElement('button');
+        btn.className = 'toc-item';
+        btn.dataset.idx = idx;
+        btn.textContent = `${idx + 1}. ${s.title}`;
+        btn.onclick = () => { goToSlide(idx); toggleToc(false); };
+        tocList.appendChild(btn);
+      });
+    }
+
+    function renderSlide() {
+      const s = SLIDES[current];
+      frame.className = 'slide-frame' + (s.mode === 'cover' ? ' cover-mode' : s.mode === 'section' ? ' section-mode' : '');
+      if (s.mode === 'cover' || s.mode === 'section') {
+        frame.innerHTML = `<div class="slide-body"><div class="slide-body-inner">${s.html}</div></div>`;
+      } else {
+        frame.innerHTML = `
+          <div class="slide-header">
+            <div>
+              <div class="kicker k-${s.part}">${s.kicker || ''}</div>
+              <h2 class="slide-title">${s.title}</h2>
+            </div>
+            ${s.time ? `<span class="time-pill">${s.time}</span>` : ''}
+          </div>
+          <div class="slide-body">
+            <div class="slide-body-inner">${s.html}</div>
+          </div>
+        `;
+      }
+      frame.scrollTop = 0;
+
+      const total = SLIDES.length;
+      progressFill.style.width = (((current + 1) / total) * 100) + '%';
+      jumpInput.value = current + 1;
+      pageBadgeTop.textContent = `${current + 1} / ${total}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === total - 1;
+
+      partTabs.forEach((t, i) => t.classList.toggle('active', i === s.part));
+      document.querySelectorAll('.toc-item').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.idx) === current);
+      });
+    }
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= SLIDES.length) return;
+      current = idx;
+      renderSlide();
+    }
+
+    function changeSlide(delta) { goToSlide(current + delta); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function toggleToc(force) {
+      const open = typeof force === 'boolean' ? force : !tocDrawer.classList.contains('open');
+      tocDrawer.classList.toggle('open', open);
+      tocBackdrop.classList.toggle('open', open);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    async function copyText(btn, id) {
+      const text = document.getElementById(id).innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      const orig = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      btn.classList.add('copied');
+      showToast('클립보드에 복사되었습니다!');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+    }
+
+    jumpInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const n = parseInt(jumpInput.value, 10);
+        if (!isNaN(n)) goToSlide(Math.max(0, Math.min(SLIDES.length - 1, n - 1)));
+        jumpInput.blur();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === jumpInput) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+      if (e.key === 'Escape') toggleToc(false);
+    });
+
+    buildToc();
+    renderSlide();
+  </script>
+
+
+<div class="cgw-ext" data-ext-id="pdnenlnelpdomajfejgapbdpmjkfpjkp"></div><cgw-writer-modal data-wxt-shadow-root="" class="cgw_main_container" id="jw-main-container-id"></cgw-writer-modal><div class="glasp-extension-toaster glasp-extension-toaster--youtube-summary" data-glasp-print="hide" dir="ltr" style="text-align: start; display: block; width: 320px; margin: unset; padding: unset; border: unset; border-radius: unset; outline: unset; background-color: unset; box-shadow: unset; position: fixed; top: 40px; right: 24px; z-index: 2147483647;"></div><button id="cgw_action_btn" tabindex="-1" style="position: absolute; top: -9999px; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"></button></body><div class="glasp-extension" data-glasp-print="hide" dir="ltr" id="glasp-web-summary-button" style="text-align: start; display: block; width: unset; margin: unset; padding: unset; border: unset; border-radius: unset; outline: unset; background-color: unset; box-shadow: unset; position: fixed; bottom: 16px; right: 16px; z-index: 9999;"><div class="glasp-extension" style="font-family: inherit;"></div></div></html>
